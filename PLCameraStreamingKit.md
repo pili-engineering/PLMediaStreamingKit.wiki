@@ -122,7 +122,6 @@ $ pod update
  - 将 Pod 目录下的文件加入到工程中；
  - 将 https://github.com/qiniu/happy-dns-objc HappyDNS 目录下的所有文件加入到工程中；
  - 将 https://github.com/pili-engineering/pili-librtmp Pod 目录下的所有文件加入到工程中
- - 将 https://github.com/pili-engineering/PLStreamingKit Pod 目录下的所有文件加入到工程中
  - 在工程对应 TARGET 中，右侧 Tab 选择 "Build Phases"，在 "Link Binary With Libraries" 中加入 UIKit、AVFoundation、CoreGraphics、CFNetwork、CoreMedia、AudioToolbox 这些 framework，并加入 libc++.tdb、libz.tdb 及 libresolv.tbd；
  - 在工程对应 TARGET 中，右侧 Tab 选择 "Build Settings"，在 "Other Linker Flags" 中加入 "-ObjC" 选项；
 
