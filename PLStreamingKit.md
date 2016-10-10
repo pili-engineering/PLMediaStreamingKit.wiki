@@ -452,7 +452,7 @@ Done，没有额外的代码了，现在可以开始一次推流了。
 |kPLVideoStreamingQualityLow1|272x480|24|Baseline AutoLevel|128|
 |kPLVideoStreamingQualityLow2|272x480|24|Baseline AutoLevel|256|
 |kPLVideoStreamingQualityLow3|272x480|24|Baseline AutoLevel|512|
-|kPLVideoStreamingQualityMedium1|368x640||24|High AutoLevel|512|
+|kPLVideoStreamingQualityMedium1|368x640|24|High AutoLevel|512|
 |kPLVideoStreamingQualityMedium2|368x640|24|High AutoLevel|768|
 |kPLVideoStreamingQualityMedium3|368x640|24|High AutoLevel|1024|
 |kPLVideoStreamingQualityHigh1|720x1280|24|High AutoLevel|1024|
