@@ -630,7 +630,35 @@ status 的状态回调可以很好的反应发送情况，及网络是否流畅�
 
 <a id="8"></a>
 #8 历史记录
-
+- 2.1.3 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.3.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.3.md))
+  - 缺陷
+    - 解决 iPhone 4s 及以下会 crash 的问题
+- 2.1.2 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.2.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.2.md))
+  - 功能
+    - 增加截屏功能
+    - 增加自动网络检测功能
+    - 增加自适应码率功能
+    - 增加动态帧率功能
+  - 缺陷
+    - 修复音频未授权时 crash 的问题
+    - 修复所有已知 crash
+    - 修复前置摄像头无法缩放的问题
+  - 优化
+    - 优化不开美颜和水印时的性能
+- 2.1.1 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.1.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.1.md))
+  - 缺陷
+    - 修复与 PLPlayerKit v2.2.3 符号冲突的问题
+- 2.1.0 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.0.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.0.md))
+  - 功能
+    - 新增返听功能
+    - 新增内置音效功能，支持十余种音效与数十个参数自由调节
+    - 新增内置音频文件播放及混音推流功能
+    - 新增外部视频图像处理本地预览功能
+  - 缺陷
+    - 修复分享到微博和 qq 空间时可能出现的卡 UI 的问题
+    - 修复在流未连接的状态调用 restart 方法会出现只有视频没有声音的问题
+    - 修复初始化时自动对焦不生效的问题
+    - 修复一些偶发的 crash 问题
 - 2.0.0 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.0.0.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.0.0.md))
   - 功能
     - 提供 PLCameraStreamingKit 和 PLStreamingKit 两个层次的 API
