@@ -337,17 +337,18 @@ Done，没有额外的代码了，现在可以开始一次推流了。
 
 #### Quality 的对比
 
-| Quality | FPS | ProfileLevel | Video BitRate(Kbps)|
-|---|---|---|---|
-|kPLVideoStreamingQualityLow1|12|Baseline 31|150|
-|kPLVideoStreamingQualityLow2|15|Baseline 31|264|
-|kPLVideoStreamingQualityLow3|15|Baseline 31|350|
-|kPLVideoStreamingQualityMedium1|30|Baseline 31|512|
-|kPLVideoStreamingQualityMedium2|30|Baseline 31|800|
-|kPLVideoStreamingQualityMedium3|30|Baseline 31|1000|
-|kPLVideoStreamingQualityHigh1|30|Baseline 31|1200|
-|kPLVideoStreamingQualityHigh2|30|Baseline 31|1500|
-|kPLVideoStreamingQualityHigh3|30|Baseline 31|2000|
+
+| Quality | VideoSize | FPS | ProfileLevel | Video BitRate(Kbps)|
+|---|---|---|---|---|
+|kPLVideoStreamingQualityLow1|272x480|24|Baseline AutoLevel|128|
+|kPLVideoStreamingQualityLow2|272x480|24|Baseline AutoLevel|256|
+|kPLVideoStreamingQualityLow3|272x480|24|Baseline AutoLevel|512|
+|kPLVideoStreamingQualityMedium1|368x640||24|High AutoLevel|512|
+|kPLVideoStreamingQualityMedium2|368x640|24|High AutoLevel|768|
+|kPLVideoStreamingQualityMedium3|368x640|24|High AutoLevel|1024|
+|kPLVideoStreamingQualityHigh1|720x1280|24|High AutoLevel|1024|
+|kPLVideoStreamingQualityHigh2|720x1280|24|High AutoLevel|1280|
+|kPLVideoStreamingQualityHigh3|720x1280|24|High AutoLevel|1536|
 
 #### 自定义编码参数
 
