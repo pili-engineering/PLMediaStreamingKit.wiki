@@ -46,6 +46,7 @@
     - 5.3.4 [产品层面的反馈](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#534-%E4%BA%A7%E5%93%81%E5%B1%82%E9%9D%A2%E7%9A%84%E5%8F%8D%E9%A6%88)
   - 5.4 [网络异常处理](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#54-%E7%BD%91%E7%BB%9C%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86)
     - 5.4.1 [重连](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#541-%E9%87%8D%E8%BF%9E)
+    - 5.4.2 [弱网优化](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#542-%E5%BC%B1%E7%BD%91%E4%BC%98%E5%8C%96)
   - 5.5 [水印和美颜](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#55-%E6%B0%B4%E5%8D%B0%E5%92%8C%E7%BE%8E%E9%A2%9C)
     - 5.5.1 [水印](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#551-%E6%B0%B4%E5%8D%B0)
     - 5.5.2 [美颜](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLCameraStreamingKit#552-%E7%BE%8E%E9%A2%9C)
