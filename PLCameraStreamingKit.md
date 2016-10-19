@@ -98,7 +98,7 @@ PLCameraStreamingKit 包含采集、处理及推流的整套逻辑。对于进�
 - 在 Podfile 中添加如下一行
 
 ```
-pod 'PLCameraStreamingKit'
+pod 'PLMediaStreamingKit'
 ```
 
 - 在终端中运行
@@ -134,7 +134,7 @@ $ pod update
 在 `AppDelegate.m` 中添加引用
 
 ```Objective-C
-#import <PLCameraStreamingKit/PLCameraStreamingKit.h>
+#import <PLMediaStreamingKit/PLCameraStreamingKit.h>
 ```
 
 并在 `- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions` 中添加如下代码:
@@ -146,7 +146,7 @@ $ pod update
 然后在 `ViewController.m` 中添加引用
 
 ```Objective-C
-#import <PLCameraStreamingKit/PLCameraStreamingKit.h>
+#import <PLMediaStreamingKit/PLCameraStreamingKit.h>
 ```
 
 <a id="4.3.2"></a>
@@ -495,7 +495,7 @@ error 状态对应的 Delegate 回调方法是
 - (void)cameraStreamingSession:(PLCameraStreamingSession *)session didDisconnectWithError:(NSError *)error;
 ```
 
-除了调用 `-stop` 之外的所有导致流断开的情况，都被归属于非正常断开的情况，此时就会触发该回调。对于错误的处理，我们不建议触发了一次 error 后就停掉，最好可以在此时尝试有限次数的重连，详见[重连](#reconnection)小节。
+除了调用 `-stop` 之外的所有导致流断开的情况，都被归属于非正常断开的情况，此时就会触发该回调。对于错误的处理，我们不建议触发了一次 error 后就停掉，最好可以在此时尝试有限次数的重连，详见[重连](#5.4.1)小节。
 
 <a id="5.3.3"></a>
 ### 5.3.3 status 状态回调
@@ -534,7 +534,7 @@ status 的状态回调可以很好的反应发送情况，及网络是否流畅�
 <a id="5.4.1"></a>
 ### 5.4.1 重连
 
-`PLCameraStreamingKit` 自 v1.8.1 起内置了自动重连功能，但默认处于关闭状态。之所以默认关闭，一方面是考虑到 App 的业务逻辑场景多样而负责，对于直播重连的次数、时机、间隔都会有不同的需求，此时让开发者自己来决定是否重连，以及尝试重连的次数会更加合理；另一方面是兼容旧版本业务层面可能已实现的自动重连逻辑。
+`PLCameraStreamingKit` 自 [v1.8.1](https://github.com/pili-engineering/PLCameraStreamingKit/releases/tag/v1.8.1) 起内置了自动重连功能，但默认处于关闭状态。之所以默认关闭，一方面是考虑到 App 的业务逻辑场景多样而负责，对于直播重连的次数、时机、间隔都会有不同的需求，此时让开发者自己来决定是否重连，以及尝试重连的次数会更加合理；另一方面是兼容旧版本业务层面可能已实现的自动重连逻辑。
 
 如果你想直接使用内置的自动重连功能，可通过将 `PLCameraStreamingSession` 的 `autoReconnectEnable` 属性设置为 `YES` 来开启，并需要注意如下几点：
 
@@ -577,13 +577,45 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 
 如果该属性未被初始化赋值，则 SDK 内部出于节省用户移动网络流量的目的，会默认在 Wi-Fi 切换到 3G/4G 时断开推流。此时，你可以自行监听网络状态，调用 `-restartWithCompleted:` 方法来快速重连。
 
+<a id="5.4.2"></a>
+#### 5.4.2 弱网优化
+
+移动直播过程中存在着各种各样的网络挑战。由于无线网络相对于有线网络，可靠性较低，会经常遇到信号覆盖不佳导致的高丢包、高延时等问题，特别是在用网高峰期，由于带宽有限，网络拥塞的情况时有发生。自 [v2.1.3](https://github.com/pili-engineering/PLMediaStreamingKit/releases/tag/v2.1.3) 起，`PLCameraStreamingKit` 内置了一套弱网优化方案，可以满足以下两个诉求：
+
+- 能动态地适应网络质量，即在质量不佳的网络下，能够自动下调视频编码的输出码率和帧率，而当网络质量恢复稳定时，输出码率和帧率也应得到相应回升，并能在调节过程中使得码率与帧率变化相对平稳。
+- 在直播端网络质量稳定时，确保编码器输出的码率和帧率恒定在一个期望的最高值，以提供良好的清晰度和流畅度。
+
+这套弱网优化方案包含两个工作模块：
+
+- 自适应码率模块，能够在期望码率与设定的最低码率间做出调节，适应网络抖动引发的数据带宽变化。
+- 动态帧率模块，能够在期望帧率与一个最低帧率间做出调节，动态调整输出的视频数据量。
+
+这两个模块可并行工作，可以单独开启或关闭，开发者可根据自己的业务场景来决定该方案的应用形态。一般情况下，如果开发者想使用该解决方案，建议将两个调节模块都开启，可达到我们测试的最佳效果。利用码率与帧率调整相互配合作用，一方面有效控制网络波动情况下的音视频数据发送量，缓解网络拥塞，同时又能给播放端带来流畅的观看体验；另一方面在网络质量恢复时能够确保音视频的码率帧率是以设定的最优质量配置进行推流，并且能使不同码率帧率配置切换时以一种更为平滑的方式进行，不会给观看端带来画质波动的突兀感。
+
+自适应码率调节可以通过 `PLCameraStreamingSession` 的如下接口开启:
+
+``` Objective-C
+- (void)enableAdaptiveBitrateControlWithMinVideoBitRate:(NSUInteger)minVideoBitRate;
+```
+其关闭接口为:
+
+``` Objective-C
+- (void)disableAdaptiveBitrateControl;
+```
+
+开启该机制时，需设置允许向下调节的最低码率（注意其单位为 bps，如设置最低为 200 Kbps，应传入参数值为 200*1024），以便使自动调整后的码率不会低于该范围。该机制根据网络吞吐量及 TCP 发送时间来调节推流的码率，在网络带宽变小导致发送缓冲区数据持续增长时，SDK 内部将适当降低推流码率，若情况得不到改善，则会重复该过程直至平均码率降至用户设置的最低值；反之，当一段时间内网络带宽充裕，SDK 将适当增加推流码率，直至达到预设的推流码率。
+
+动态帧率的开关为 `PLCameraStreamingSession` 的 `dynamicFrameEnable` 属性，开启后，自动调整的最大帧率不会超过预设在 `videoStreamingConfiguration` 配置中的 `expectedSourceVideoFrameRate`，最低不会小于 10 FPS。
+
+默认情况下，这两个模块处于关闭状态，是为了兼容旧版本中开发者可能已自行实现的弱网调节机制。若开发者想使用我们的内置方案，请确保您自定义的机制已被关闭。
+
 <a id="5-5"></a>
 ### 5.5 水印和美颜
 
 <a id="5-5-1"></a>
 #### 5.5.1 水印
 
-'PLCameraStreamingKit' 支持内置水印功能，你可以根据自己的需要添加水印或移除水印，并且能够自由设置水印的大小和位置。需要注意的是水印功能对预览和直播流均生效。
+`PLCameraStreamingKit` 支持内置水印功能，你可以根据自己的需要添加水印或移除水印，并且能够自由设置水印的大小和位置。需要注意的是水印功能对预览和直播流均生效。
 
 添加水印
 ```Objective-C
