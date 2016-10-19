@@ -442,6 +442,128 @@ PGC 场景，因为主播方所在网络一般都会有较高的要求，并且�
 
 当你只需要推送音频时，并不需要额外的增加代码，只需要在创建 `PLCameraStreamingSession` 时，只传入 `PLAudioStreamingConfiguration` 和 `PLAudioCaptureConfiguration` 对象即可，这样 `PLCameraStreamingSession` 就不会在内部创建视频采集和编码的相关内容，推流时也只会发音频配置信息和音频数据。
 
+<a id="5.1.8"></a>
+### 5.1.8 返听
+
+`返听`又被称之为`耳返`，指声音通过主播的麦克风被录入之后，立即从主播的耳机中播出来。返听功能如果搭配音效功能一起使用，可以让主播听到经音效处理后（如加入混响效果）的自己的声音，会有一种独特感觉。
+
+返听功能可通过 `PLCameraStreamingSession` 的 `playback` 属性进行开启或关闭。注意，只有在推流进行时，返听功能才会起作用。因为只有开始推流之后，SDK 才会打开麦克风并开始录音。
+
+此外，建议通过业务逻辑禁止主播在没有插上耳机的情况下使用返听功能。虽然 SDK 允许用户即便没有插入耳机却照样可以开启返听，但那并不意味着我们建议你这么做。因为在 iPhone 没有接入耳机的时候开启返听，iPhone 的麦克风录入的声音会从 iPhone 的扬声器中立即播放出来，从而再次被麦克风录入，如此反复几秒将变成尖锐的电流音。想象一下你在 KTV 把话筒凑到音响附近后听到的令人不快的刺耳声音吧。因此，我们强烈建议开发者在业务逻辑层进行判定，当主播开启返听功能时，如果拔掉耳机, 请将 `playback` 属性设为 `NO` 以关闭返听功能。
+
+<a id="5.1.9"></a>
+### 5.1.9 音效
+
+SDK 内置的音效模块会对主播通过麦克风录入的声音进行处理，从而让人听起来有不一样的感觉。例如加入 “回声” 音效之后，主播的声音听起来就好像置身于空旷的讲堂一般；加入 “混响” 音效后吗，主播的声音听起来则更浑厚有力了。
+
+音效会影响`返听`功能，经过音效处理后的声音将被主播自己的耳机播放，音响产生的效果也会被推流出去，从而被观众听到。
+
+SDK 的音效功能是对 iOS 的 Audio Unit 进行的封装，使开发者可以抽身于 Audio Unit 复杂的 API 泥潭。音效的添加、修改、删除都可以通过操作这个属性进行。
+
+``` Objective-C
+@property (nonatomic, strong) NSArray<PLAudioEffectConfiguration *> *audioEffectConfigurations;
+```
+ 
+这是一个由 `PLAudioEffectConfiguration` 对象构成的数组，每一个 `PLAudioEffectConfiguration` 对象对应一种音效。如果你需要同时开启多个音效，只需像如下示例把它们全部放在一个数组中即可：
+
+``` Objective-C
+cameraStreamingSession.audioEffectConfigurations = @[effect0, effect1, effect2, ...];
+```
+
+如果你想删除某个音效，只需要重新构造一个数组，令它唯独不包含那个你想要删除的音效,然后再重新赋值该属性即可。如果你想关闭音效功能，只需要设置一个空数组，或设置 nil 即可。注意，对音效的操作是立即生效的，不需要重启推流。
+
+构成数组的元素必须是 `PLAudioEffectConfiguration` 对象或它的子类的对象。SDK 提供了众多的配置对象供你选择,这些配置对象全部都是 `PLAudioEffectConfiguration` 的子类对象。每一种配置对象往往对应一种 `kAudioUnitType_Effect` 类型的 Audio Unit。如果你熟悉 Audio Unit，你会发现每一种 `kAudioUnitType_Effect` 的子类型，SDK 中都有一种配置类与之对应。
+例如，sub type 为 `kAudioUnitSubType_Reverb2` 的 Audio Unit 在 SDK 中对应的配置类为 `PLAudioEffectReverb2Configuration`。而 Reverb2 的所有可使用的属性都可以在 `PLAudioEffectReverb2Configuration` 的成员变量中找到。你可以通过
+
+``` Objective-C
+id effect = [PLAudioEffectReverb2Configuration defaultConfiguration];
+```
+
+来构造一个所有成员变量都取默认值的配置对象。然后，通过类似
+
+``` Objective-C
+...
+
+effect.gain = 0.8; 
+effect.decayTimeAt0Hz = 1.2; 
+
+...
+```
+
+来设置构造好的配置对象的属性。
+
+至此，你应该已经明白了如何构造任何你想要的音效配置了。
+
+- 首先,你需要查找 Apple 的 Audio Unit 的 API 文档,在所有 type 为
+kAudioUnitType\_Effect 的 Audio Unit 中挑选一个 sub type，作为你想 要的音效,然后根据 sub type 的名字找到 SDK 中对应的配置类。例如，在之前的例子中,sub type 为 kAudioUnitSubType\_Reverb2，因此配置类的名字为 PLAudioEffectReverb2Configuration。
+- 之后调用 [PLAudioEffectXXXConfiguration defaultConfiguration] 来
+构造一个全部属性为默认值的配置对象。
+- 调整属性的值，来得到你想要的音效效果。
+- 重复之前的步骤，直到构造出所有你需要的音效配置对象，并全部装入一个
+数组。
+- 通过设置 cameraStreamingSession.audioEffectConfigurations =
+@[...]; 来让你之前准备的音效配置生效。
+
+除了与 Audio Unit 一一对应的音效配置类，我们还提供了预设的音效类，PLAudioEffectModeConfiguration。你可以通过如下三个方法获取三种预设混响音效配置
+
+``` Objective-C
+[PLAudioEffectModeConfiguration reverbLowLevelModeConfiguration];
+
+[PLAudioEffectModeConfiguration reverbMediumLevelModeConfiguration];
+
+[PLAudioEffectModeConfiguration reverbHeightLevelModeConfiguration];
+```
+
+cameraStreamingSession.audioEffectConfigurations 这个数组里的音效配置对象是有顺序的，这个顺序最终将和 Audio Unit 在 AUGraph 中的顺序保持一致。如果你不了解 Audio Unit 在 AUGraph 中的顺序对最终产生的音效有什么影响，其实也无妨，实际上你随意地将音频对象排列最终产生的效果用肉耳听起来差别也不大（若你有更高的追求，那么你需要理解这个顺序的意义）。
+
+<a id="5.1.10"></a>
+### 5.1.10 混音
+
+当前版本的 SDK 允许主播在推流的同时，播放本地音频文件。主播麦克风录入的声音，在经过音效处理(如果有)后，会与音频文件的内容混合，然后推流出去让观众听到。同时，如果主播开启了返听功能，亦可以从耳机听到音频文件播放出的声音。
+
+场景举例：直播中，主播唱歌，通过播放音频文件来获得伴奏。结合返听功能，主播可以从耳机听到伴奏音乐以及自己的唱出的歌声。同时观众最终听到的也是混合了伴奏的主播的歌 声。
+
+要开启音频文件播放功能,首先需要构造播放器实例,通过如下方法构造
+
+``` Objective-C
+PLAudioPlayer *player = [cameraStreamingSession audioPlayerWithFilePath:@"audio file path"];
+```
+
+之后,所有与音频文件播放相关的功能就都基于 `player` 进行了。
+
+当你播放完音频文件之后,且不打算再使用该功能时。需要释放掉 player。通过调用
+
+``` Objective-C
+[cameraStreamingSession closeCurrentAudio];
+```
+
+来释放之前获取的播放器实例。
+
+**注意：播放器使用完必须关闭，否则它将一直占用着资源（例如音频文件的句柄）。**
+
+每当音频文件播放完毕，会回调如下方法询问你是否把该音频文件重新播放一遍
+
+``` Objective-C
+- (BOOL)didAudioFilePlayingFinishedAndShouldAudioPlayerPlayAgain:(PLAudioPlayer *)audioPlayer
+```
+
+该方法可以让你知道音频文件什么时候播放完毕，同时通过返回一个 BOOL 值，来控制播放 器的行为。例如，如果你想做单曲循环效果，可以如此实现该方法
+
+``` Objective-C
+- (BOOL)didAudioFilePlayingFinishedAndShouldAudioPlayerPlayAgain:(PLAudioPlayer *)audioPlayer {
+    return YES; 
+}
+```
+
+如果你想实现顺序播放效果，可以如此实现该方法
+
+``` Objective-C
+- (BOOL)didAudioFilePlayingFinishedAndShouldAudioPlayerPlayAgain:(PLAudioPlayer *)audioPlayer {
+    audioPlayer.audioFilePath = @"/path/to/next/audio/file/name.mp3";
+    return YES; 
+}
+```
+
 <a id="5.2"></a>
 ## 5.2 DNS 优化
 
@@ -578,7 +700,7 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 如果该属性未被初始化赋值，则 SDK 内部出于节省用户移动网络流量的目的，会默认在 Wi-Fi 切换到 3G/4G 时断开推流。此时，你可以自行监听网络状态，调用 `-restartWithCompleted:` 方法来快速重连。
 
 <a id="5.4.2"></a>
-#### 5.4.2 弱网优化
+### 5.4.2 弱网优化
 
 移动直播过程中存在着各种各样的网络挑战。由于无线网络相对于有线网络，可靠性较低，会经常遇到信号覆盖不佳导致的高丢包、高延时等问题，特别是在用网高峰期，由于带宽有限，网络拥塞的情况时有发生。自 [v2.1.3](https://github.com/pili-engineering/PLMediaStreamingKit/releases/tag/v2.1.3) 起，`PLCameraStreamingKit` 内置了一套弱网优化方案，可以满足以下两个诉求：
 
