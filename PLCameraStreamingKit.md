@@ -534,9 +534,15 @@ status 的状态回调可以很好的反应发送情况，及网络是否流畅�
 <a id="5.4.1"></a>
 ### 5.4.1 重连
 
-`PLCameraStreamingKit` 内部不包含重连逻辑。之所以不包含，主要因素是考虑到 App 的业务逻辑场景多样而负责，对于直播重连的次数，时机，间隔都会有不同的需求，而此时应该让开发者自己来决定是否重连，以及尝试重连的次数。
+`PLCameraStreamingKit` 自 v1.8.1 起内置了自动重连功能，但默认处于关闭状态。之所以默认关闭，一方面是考虑到 App 的业务逻辑场景多样而负责，对于直播重连的次数、时机、间隔都会有不同的需求，此时让开发者自己来决定是否重连，以及尝试重连的次数会更加合理；另一方面是兼容旧版本业务层面可能已实现的自动重连逻辑。
 
-当因为网络异常而触发了推流断开时，会通过 error Delegate 回调触发
+如果你想直接使用内置的自动重连功能，可通过将 `PLCameraStreamingSession` 的 `autoReconnectEnable` 属性设置为 `YES` 来开启，并需要注意如下几点：
+
+- 自动重连次数上限目前设定为 3 次，重连的等待时间会由首次的 0~2s 之间逐步递增到第三次的 4~6s 之间
+- 等待重连期间，`streamState` 处于 `PLStreamStateAutoReconnecting` 状态，业务层可根据该状态来更新用户界面
+- 网络异常的 error Delegate 回调只有在达到最大重连次数后还未连接成功时才会被触发
+
+若你想自己实现自动重连逻辑，可以利用以下网络异常所触发的 error Delegate 回调接口来添加相应的逻辑：
 
 ``` Objective-C
 - (void)cameraStreamingSession:(PLCameraStreamingSession *)session didDisconnectWithError:(NSError *)error;
@@ -544,7 +550,32 @@ status 的状态回调可以很好的反应发送情况，及网络是否流畅�
 
 你可以在这个方法内通过重新调用 `-startWithCompleted:` 方法来尝试重连。此处建议不要立即重连，而是采用重连间隔加倍的方式，比如共尝试 3 次重连，第一次等待 0.5s, 第二次等待 1s, 第三次等待 2s，这样的方式主要考虑到弱网时网络带宽的缓解需要时间，而加倍重连可以更容易在网络恢复的时候连接，而非在网络已经拥塞时还不断做无用功的重连。
 
-当网络从 3G/4G 切换到 Wi-Fi 后，基于节省流量等需求考虑，你可能需要进行一次快速的重连，使得数据可以通过 Wi-Fi 网络发送，这时，可以调用 '-restartWithCompleted:' 方法来快速重连。
+当网络在 WWAN(3G/4G) 和 Wi-Fi 之间相互切换时，我们提供了一个回调 `connectionChangeActionCallback` 属性，它的函数签名如下
+
+``` Objective-C
+typedef BOOL(^ConnectionChangeActionCallback)(PLNetworkStateTransition transition);
+```
+
+该回调函数传入参数为当前网络的切换状态 `PLNetworkStateTransition`。 返回值为布尔值，YES表示在某种切换状态下允许推流自动重启，NO则代表该状态下不应自动重启。例如在 `PLNetworkStateTransitionWWANToWiFi` 状态，即网络从 3G/4G 切换到 Wi-Fi 后，基于节省流量等需求考虑，你可能需要进行一次快速的重连，使得数据可以通过 Wi-Fi 网络发送，此时返回 `YES` 即可。反之，如果推流过程中 Wi-Fi 断掉切换到 3G/4G，此时在未征得用户同意使用移动流量推流时，可返回 `NO` 不自动重启推流。以下为参考逻辑
+
+``` Objective-C
+session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) {
+        switch (transition) {
+            case PLNetworkStateTransitionWWANToWiFi:
+                return YES;
+                
+            case PLNetworkStateTransitionWiFiToWWAN:
+                return NO;
+                
+            default:
+                break;
+        }
+        
+        return NO;
+    };
+```
+
+如果该属性未被初始化赋值，则 SDK 内部出于节省用户移动网络流量的目的，会默认在 Wi-Fi 切换到 3G/4G 时断开推流。此时，你可以自行监听网络状态，调用 `-restartWithCompleted:` 方法来快速重连。
 
 <a id="5-5"></a>
 ### 5.5 水印和美颜
