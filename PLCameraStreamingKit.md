@@ -816,6 +816,16 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 
 <a id="8"></a>
 #8 历史记录
+- 2.1.4 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.4.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.4.md))
+  - 功能
+    - 增加对 iOS 10 ReplayKit 录屏推流的支持
+    - 增加 VideoToolbox 视频硬件编码功能
+    - 增加人工报障和自动报障功能
+  - 缺陷
+    - 修复 iPhone 6s 及以上机型在 iOS 10 上的电流音问题
+    - 修复 iPhone 6 及以上机型在 iOS 10 上同时开启自动对焦和手动对焦功能时，手动对焦失效问题
+  - 优化
+    - 优化 RGB 转 YUV 的效率，去除对 libyuv 库的依赖
 - 2.1.3 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.3.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.3.md))
   - 缺陷
     - 解决 iPhone 4s 及以下会 crash 的问题
