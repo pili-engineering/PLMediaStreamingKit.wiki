@@ -816,6 +816,12 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 
 <a id="8"></a>
 #8 历史记录
+
+- 2.1.5 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.5.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.5.md))
+    - 缺陷
+      - 修复推流预览在 app 退至后台一段时间后再返回前台时，有概率会卡住问题
+      - 修复开启 VideoToolbox 编码时，退至后台再返回前台时，编码数据无法输出问题
+    
 - 2.1.4 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.4.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.4.md))
   - 功能
     - 增加对 iOS 10 ReplayKit 录屏推流的支持
