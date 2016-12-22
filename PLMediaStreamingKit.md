@@ -1,9 +1,9 @@
 <a id="1"></a>
 # 1 概述
 
-PLCameraStreamingKit 是一个适用于 iOS 的 RTMP 直播推流 SDK，可高度定制化和二次开发。SDK 提供 RTMP 推流的全套解决方案，包括采集，处理（美颜，水印等），编码，封包，发送。特色是支持 H.264 硬编码，以及支持 AAC-LC 硬编码；同时，还根据移动网络环境的多变性，实现了一套可供开发者灵活选择的编码参数集合。
+PLMediaStreamingKit 是一个适用于 iOS 的 RTMP 直播推流 SDK，可高度定制化和二次开发。SDK 提供 RTMP 推流的全套解决方案，包括采集，处理（美颜，水印等），编码，封包，发送。特色是支持 H.264 硬编码，以及支持 AAC-LC 硬编码；同时，还根据移动网络环境的多变性，实现了一套可供开发者灵活选择的编码参数集合。
 
-PLCameraStreamingKit 包含采集、处理及推流的整套逻辑。对于进需要 SDK 进行编码封包及发送的用户，推荐使用[PLStreamingKit]()。
+PLMediaStreamingKit 包含采集、处理及推流的整套逻辑。对于进需要 SDK 进行编码封包及发送的用户，推荐使用 [PLStreamingKit](https://github.com/pili-engineering/PLMediaStreamingKit/wiki/PLStreamingKit)。
 
 <a id="1.1"></a>
 ## 1.1 功能以及版本
@@ -24,7 +24,6 @@ PLCameraStreamingKit 包含采集、处理及推流的整套逻辑。对于进�
 | 提供音视频配置分离 | 配置解耦 | v1.0.0(+) |
 | 支持推流时码率变更 | 更方便定制流畅度/清晰度策略 | v1.0.0(+) |
 | 支持弱网丢帧策略 | 不必担心累计延时，保障实时性 | v1.0.0(+) |
-| 支持后台推流 | 轻松实现边推流变聊天等操作 |  v1.7.0(+) |
 
 <a id="1.2"></a>
 ##1.2 特性
@@ -71,7 +70,7 @@ PLCameraStreamingKit 包含采集、处理及推流的整套逻辑。对于进�
 <a id="3.3"></a>
 ## 3.3 版本升级须知
 
-从[v1.1.6](https://github.com/pili-engineering/PLStreamingKit/releases/tag/v1.1.6) 开始，在使用 SDK 之前，需要保证 `PLStreamingEnv` 被正确初始化 ，否则在初始化核心类 `PLStreamingSession` 的阶段会抛出异常。具体可参看 [Demo](https://github.com/pili-engineering/PLStreamingKit/blob/master/Example/PLStreamingKit/PLAppDelegate.m)。
+从[v1.1.6](https://github.com/pili-engineering/PLStreamingKit/releases/tag/v1.1.6) 开始，在使用 SDK 之前，需要保证 `PLStreamingEnv` 被正确初始化 ，否则在初始化核心类 `PLStreamingSession` 的阶段会抛出异常。具体可参看 [Demo](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/Example/PLMediaStreamingKitDemo/PLAppDelegate.m)。
 
 ```
 [PLStreamingEnv initEnv];
@@ -112,7 +111,7 @@ $ pod install
 ```
 $ pod update
 ```
-到此，你已完成了 PLCameraStreamingKit 的依赖添加。
+到此，你已完成了 PLMediaStreamingKit 的依赖添加。
 
 <a id="4.2.2"></a>
 ### 4.2.2 手动导入
@@ -121,7 +120,8 @@ $ pod update
 
  - 将 Pod 目录下的文件加入到工程中；
  - 将 https://github.com/qiniu/happy-dns-objc HappyDNS 目录下的所有文件加入到工程中；
- - 将 https://github.com/pili-engineering/pili-librtmp Pod 目录下的所有文件加入到工程中
+ - 将 https://github.com/pili-engineering/pili-librtmp Pod 目录下的所有文件加入到工程中；
+ - 将 https://github.com/qiniu/iOS-netdiag Pod 目录下的所有文件加入到工程中；
  - 在工程对应 TARGET 中，右侧 Tab 选择 "Build Phases"，在 "Link Binary With Libraries" 中加入 UIKit、AVFoundation、CoreGraphics、CFNetwork、CoreMedia、AudioToolbox 这些 framework，并加入 libc++.tdb、libz.tdb 及 libresolv.tbd；
  - 在工程对应 TARGET 中，右侧 Tab 选择 "Build Settings"，在 "Other Linker Flags" 中加入 "-ObjC" 选项；
 
@@ -134,7 +134,7 @@ $ pod update
 在 `AppDelegate.m` 中添加引用
 
 ```Objective-C
-#import <PLMediaStreamingKit/PLCameraStreamingKit.h>
+#import <PLMediaStreamingKit/PLMediaStreamingKit.h>
 ```
 
 并在 `- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions` 中添加如下代码:
@@ -146,7 +146,7 @@ $ pod update
 然后在 `ViewController.m` 中添加引用
 
 ```Objective-C
-#import <PLMediaStreamingKit/PLCameraStreamingKit.h>
+#import <PLMediaStreamingKit/PLMediaStreamingKit.h>
 ```
 
 <a id="4.3.2"></a>
@@ -155,14 +155,8 @@ $ pod update
 添加 session 属性在 `ViewController.m`
 
 ```Objective-C
-@property (nonatomic, strong) PLCameraStreamingSession *session;
+@property (nonatomic, strong) PLMediaStreamingSession *session;
 ```
-
-<a id="4.3.3"></a>
-### 4.3.3 添加 App Transport Security Setting
-
-* 如图所示
-![](https://raw.githubusercontent.com/pili-engineering/PLStreamingKit/master/screensnap/permession.jpg)
 
 <a id="4.4"></a>
 ## 4.4 创建流对象
@@ -204,7 +198,7 @@ PLAudioStreamingConfiguration *audioStreamingConfiguration = [PLAudioStreamingCo
 ### 4.4.3 创建推流 session 对象
 
 ``` Objective-C
-self.session = [[PLCameraStreamingSession alloc] initWithVideoCaptureConfiguration:videoCaptureConfiguration audioCaptureConfiguration:audioCaptureConfiguration videoStreamingConfiguration:videoStreamingConfiguration audioStreamingConfiguration:audioStreamingConfiguration stream:stream videoOrientation:AVCaptureVideoOrientationPortrait];
+self.session = [[PLMediaStreamingSession alloc] initWithVideoCaptureConfiguration:videoCaptureConfiguration audioCaptureConfiguration:audioCaptureConfiguration videoStreamingConfiguration:videoStreamingConfiguration audioStreamingConfiguration:audioStreamingConfiguration stream:stream];
 ```
 
 <a id="4.5"></a>
@@ -241,13 +235,14 @@ button.center = CGPointMake(CGRectGetMidX([UIScreen mainScreen].bounds), CGRectG
 
 ``` Objective-C
 - (void)actionButtonPressed:(id)sender {
-    [self.session startWithCompleted:^(BOOL success) {
-        if (success) {
-            NSLog(@"Streaming started.");
-        } else {
-            NSLog(@"Oops.");
-        }
-    }];
+    [self.session startStreamingWithFeedback:^(PLStreamStartStateFeedback feedback) {
+            if (feedback == PLStreamStartStateSuccess) {
+                NSLog(@"Streaming started.");
+            }
+            else {
+                NSLog(@"Oops.");
+            }
+     }];
 }
 ```
 
@@ -280,7 +275,7 @@ Done，没有额外的代码了，现在可以开始一次推流了。
 <a id="5.1"></a>
 ## 5.1 音视频采集和编码配置
 
-`PLCameraStreamingKit` 中通过不同的 configuration 设置不同的采集或编码配置信息，对应的有：
+`PLMediaStreamingKit` 中通过不同的 configuration 设置不同的采集或编码配置信息，对应的有：
 
 - `PLVideoCaptureConfiguration` 视频采集配置
 - `PLAudioCaptureConfiguration` 音频采集配置
@@ -289,7 +284,7 @@ Done，没有额外的代码了，现在可以开始一次推流了。
 
 配置生效的时刻有两个：
 
-- 在 `PLCameraStreamingSession` init 时传递对应的 configuration
+- 在 `PLMediaStreamingSession` init 时传递对应的 configuration
 - 在推流前、推流中、推流结束后调用 `- (void)reloadVideoStreamingConfiguration:(PLVideoStreamingConfiguration *)videoStreamingConfiguration videoCaptureConfiguration:(PLVideoCaptureConfiguration *)videoCaptureConfiguration;` 重置 configuration
 
 需要注意的是，通过 reload 方法重置 configuration 时，需要确保传递的 configuration 与当前 session 已经持有的不是一个对象。
@@ -314,9 +309,9 @@ Done，没有额外的代码了，现在可以开始一次推流了。
 - streamMirrorRearFacing
   - 是否在使用后置摄像头采集的时候镜像编码画面
 - position
-  - 开启 cameraStreamingSession 的时候默认使用前置还是后置摄像头
+  - 开启 PLMediaStreamingSession 的时候默认使用前置还是后置摄像头
 - videoOrientation
-  - 开启 cameraStreamingSession 的时候默认使用哪个旋转方向
+  - 开启 PLMediaStreamingSession 的时候默认使用哪个旋转方向
 
 需要注意的是指定分辨率的 `sessionPreset` 例如 `AVCaptureSessionPreset1920x1080` 并非所有机型的所有摄像头均支持，在设置相应的采集分辨率之前请务必保证做过充分的机型适配测试，避免在某些机型使用该机型摄像头不支持的 `sessionPreset`。另外，如果使用只指定采集质量的 `sessionPreset`，例如 `AVCaptureSessionPresetMedium`，那系统会根据当前摄像头的支持情况使用相应质量等级的分辨率进行采集。
 
@@ -365,7 +360,7 @@ Done，没有额外的代码了，现在可以开始一次推流了。
 - averageVideoBitRate
   - 平均的编码码率，设定后编码时的码率并不会是恒定不变，静物较低，动态物体会相应升高。
 
-`PLCameraStreamingKit` 为了防止编码参数设定失败而导致编码失败，出现推流无视频的情况，依据 videoProfileLevel 限定了其他参数的范围，该限定范围针对 Quality 生成的配置同样有效。参见以下表格：
+`PLMediaStreamingKit` 为了防止编码参数设定失败而导致编码失败，出现推流无视频的情况，依据 videoProfileLevel 限定了其他参数的范围，该限定范围针对 Quality 生成的配置同样有效。参见以下表格：
 
 | ProfileLevel | Max VideoSize | Max FPS | Max Video BitRate(Mbps) |
 |---|---|---|---|
@@ -414,9 +409,9 @@ Quality 的对比：
 <a id="5.1.5"></a>
 ### 5.1.5 切换音视频配置
 
-为了满足推流中因网络变更，网络拥塞等情况下对码率、FPS 等参数的调节，`PLCameraStreamingSession` 提供了重置编码参数的方法，因为在重置编码器时会重新发送编码参数信息，可能触发播放器重置解码器或者清除缓存的操作（依据播放器自身行为而定），所以推流中切换编码参数时，观看短可能出现短暂（但视觉可感知）的卡顿。因此建议不要频繁的切换编码参数，进而避免因此带来的播放端体验问题。
+为了满足推流中因网络变更，网络拥塞等情况下对码率、FPS 等参数的调节，`PLMediaStreamingSession` 提供了重置编码参数的方法，因为在重置编码器时会重新发送编码参数信息，可能触发播放器重置解码器或者清除缓存的操作（依据播放器自身行为而定），所以推流中切换编码参数时，观看短可能出现短暂（但视觉可感知）的卡顿。因此建议不要频繁的切换编码参数，进而避免因此带来的播放端体验问题。
 
-- 在推流前、推流中、推流结束后调用 `- (void)reloadVideoStreamingConfiguration:(PLVideoStreamingConfiguration *)videoStreamingConfiguration videoCaptureConfiguration:(PLVideoCaptureConfiguration *)videoCaptureConfiguration;` 重置 configuration
+- 在推流前、推流中、推流结束后调用 `- (void)reloadVideoStreamingConfiguration:(PLVideoStreamingConfiguration *)videoStreamingConfiguration;` 来重置 configuration
 
 需要注意的是，通过 reload 方法重置 configuration 时，需要确保传递的 configuration 与当前 session 已经持有的不是一个对象。
 
@@ -440,16 +435,16 @@ PGC 场景，因为主播方所在网络一般都会有较高的要求，并且�
 <a id="5.1.7"></a>
 ### 5.1.7 如何只推音频
 
-当你只需要推送音频时，并不需要额外的增加代码，只需要在创建 `PLCameraStreamingSession` 时，只传入 `PLAudioStreamingConfiguration` 和 `PLAudioCaptureConfiguration` 对象即可，这样 `PLCameraStreamingSession` 就不会在内部创建视频采集和编码的相关内容，推流时也只会发音频配置信息和音频数据。
+当你只需要推送音频时，并不需要额外的增加代码，只需要在创建 `PLMediaStreamingSession` 时，只传入 `PLAudioStreamingConfiguration` 和 `PLAudioCaptureConfiguration` 对象即可，这样 `PLMediaStreamingSession` 就不会在内部创建视频采集和编码的相关内容，推流时也只会发音频配置信息和音频数据。
 
 <a id="5.1.8"></a>
 ### 5.1.8 返听
 
 `返听`又被称之为`耳返`，指声音通过主播的麦克风被录入之后，立即从主播的耳机中播出来。返听功能如果搭配音效功能一起使用，可以让主播听到经音效处理后（如加入混响效果）的自己的声音，会有一种独特感觉。
 
-返听功能可通过 `PLCameraStreamingSession` 的 `playback` 属性进行开启或关闭。注意，只有在推流进行时，返听功能才会起作用。因为只有开始推流之后，SDK 才会打开麦克风并开始录音。
+返听功能可通过 `PLMediaStreamingSession` 的 `playback` 属性进行开启或关闭。注意，只有在推流进行时，返听功能才会起作用。因为只有开始推流之后，SDK 才会打开麦克风并开始录音。
 
-此外，建议通过业务逻辑禁止主播在没有插上耳机的情况下使用返听功能。虽然 SDK 允许用户即便没有插入耳机却照样可以开启返听，但那并不意味着我们建议你这么做。因为在 iPhone 没有接入耳机的时候开启返听，iPhone 的麦克风录入的声音会从 iPhone 的扬声器中立即播放出来，从而再次被麦克风录入，如此反复几秒将变成尖锐的电流音。想象一下你在 KTV 把话筒凑到音响附近后听到的令人不快的刺耳声音吧。因此，我们强烈建议开发者在业务逻辑层进行判定，当主播开启返听功能时，如果拔掉耳机, 请将 `playback` 属性设为 `NO` 以关闭返听功能。
+此外，建议通过业务逻辑禁止主播在没有插上耳机的情况下使用返听功能。虽然 SDK 允许用户即便没有插入耳机却照样可以开启返听，但那并不意味着我们建议你这么做。因为在 iPhone 没有接入耳机的时候开启返听，iPhone 的麦克风录入的声音会从 iPhone 的扬声器中立即播放出来，从而再次被麦克风录入，如此反复几秒后将变成尖锐的电流音。想象一下你在 KTV 把话筒凑到音响附近后听到的令人不快的刺耳声音吧。因此，我们强烈建议开发者在业务逻辑层进行判定，当主播开启返听功能时，如果拔掉耳机, 请将 `playback` 属性设为 `NO` 以关闭返听功能。
 
 <a id="5.1.9"></a>
 ### 5.1.9 音效
@@ -467,7 +462,7 @@ SDK 的音效功能是对 iOS 的 Audio Unit 进行的封装，使开发者可�
 这是一个由 `PLAudioEffectConfiguration` 对象构成的数组，每一个 `PLAudioEffectConfiguration` 对象对应一种音效。如果你需要同时开启多个音效，只需像如下示例把它们全部放在一个数组中即可：
 
 ``` Objective-C
-cameraStreamingSession.audioEffectConfigurations = @[effect0, effect1, effect2, ...];
+mediaStreamingSession.audioEffectConfigurations = @[effect0, effect1, effect2, ...];
 ```
 
 如果你想删除某个音效，只需要重新构造一个数组，令它唯独不包含那个你想要删除的音效,然后再重新赋值该属性即可。如果你想关闭音效功能，只需要设置一个空数组，或设置 nil 即可。注意，对音效的操作是立即生效的，不需要重启推流。
@@ -521,12 +516,12 @@ cameraStreamingSession.audioEffectConfigurations 这个数组里的音效配置�
 
 当前版本的 SDK 允许主播在推流的同时，播放本地音频文件。主播麦克风录入的声音，在经过音效处理(如果有)后，会与音频文件的内容混合，然后推流出去让观众听到。同时，如果主播开启了返听功能，亦可以从耳机听到音频文件播放出的声音。
 
-场景举例：直播中，主播唱歌，通过播放音频文件来获得伴奏。结合返听功能，主播可以从耳机听到伴奏音乐以及自己的唱出的歌声。同时观众最终听到的也是混合了伴奏的主播的歌 声。
+场景举例：直播中，主播唱歌，通过播放音频文件来获得伴奏。结合返听功能，主播可以从耳机听到伴奏音乐以及自己的唱出的歌声。同时观众最终听到的也是混合了伴奏的主播的歌声。
 
 要开启音频文件播放功能,首先需要构造播放器实例,通过如下方法构造
 
 ``` Objective-C
-PLAudioPlayer *player = [cameraStreamingSession audioPlayerWithFilePath:@"audio file path"];
+PLAudioPlayer *player = [mediaStreamingSession audioPlayerWithFilePath:@"audio file path"];
 ```
 
 之后,所有与音频文件播放相关的功能就都基于 `player` 进行了。
@@ -534,7 +529,7 @@ PLAudioPlayer *player = [cameraStreamingSession audioPlayerWithFilePath:@"audio 
 当你播放完音频文件之后,且不打算再使用该功能时。需要释放掉 player。通过调用
 
 ``` Objective-C
-[cameraStreamingSession closeCurrentAudio];
+[mediaStreamingSession closeCurrentAudio];
 ```
 
 来释放之前获取的播放器实例。
@@ -574,14 +569,14 @@ PLAudioPlayer *player = [cameraStreamingSession audioPlayerWithFilePath:@"audio 
 
 你可以[点击这里](#https://github.com/qiniu/happy-dns-objc) 跳转到 `HappyDNS` 的 GitHub 主页，在那里查看更详细的介绍和使用。
 
-默认情况下，你所创建的 `PLStreamingSession` 对象，内部持有一个 `HappyDNS` 对应的 manager 对象，来负责处理 DNS 解析。
+默认情况下，你所创建的 `PLMediaStreamingSession` 对象，内部持有一个 `HappyDNS` 对应的 manager 对象，来负责处理 DNS 解析。
 
-如果你期望按照不同的规则来做 DNS 解析，那么你可以在创建 `PLStreamingSession` 前，创建好自己的 `QNDnsManager` 对象，我们在 `PLStreamingSession` 中提供了一个 init 方法满足这类需求，你可以传递自己的 `QNDnsManager` 对象给 `PLStreamingSession`，从而定制化 DNS 解析。
+如果你期望按照不同的规则来做 DNS 解析，那么你可以在创建 `PLMediaStreamingSession` 前，创建好自己的 `QNDnsManager` 对象，我们在 `PLMediaStreamingSession` 中提供了一个 init 方法满足这类需求，你可以传递自己的 `QNDnsManager` 对象给 `PLMediaStreamingSession`，从而定制化 DNS 解析。
 
 <a id="5.3"></a>
 ## 5.3 流状态获取
 
-在 `PLStreamingKit` 中，通过反馈 `PLStreamingSession` 的状态来反馈流的状态。我们定义了几种状态，确保 `PLStreamingSession` 对象在有限的几个状态间切换，并可以较好的反应流的状态。
+在 `PLMediaStreamingKit` 中，通过反馈 `PLMediaStreamingSession` 的状态来反馈流的状态。我们定义了几种状态，确保 `PLMediaStreamingSession` 对象在有限的几个状态间切换，并可以较好的反应流的状态。
 
 | 状态名 | 含义 |
 |---|---|
@@ -598,10 +593,10 @@ PLAudioPlayer *player = [cameraStreamingSession audioPlayerWithFilePath:@"audio 
 state 状态对应的 Delegate 回调方法是
 
 ``` Objective-C
-- (void)cameraStreamingSession:(PLCameraStreamingSession *)session streamStateDidChange:(PLStreamState)state;
+- (void)mediaStreamingSession:(PLMediaStreamingSession *)session streamStateDidChange:(PLStreamState)state;
 ```
 
-只有在正常连接，正常断开的情况下跳转的状态才会触发这一回调。所谓正常连接是指通过调用 `-startWithCompleted:` 方法使得流连接的各种状态，而所谓正常断开是指调用 `-stop` 方法使得流断开的各种状态。所以只有以下四种状态会触发这一回调方法。
+只有在正常连接，正常断开的情况下跳转的状态才会触发这一回调。所谓正常连接是指通过调用 `-startStreamingWithFeedback:` 方法使得流连接的各种状态，而所谓正常断开是指调用 `-stop` 方法使得流断开的各种状态。所以只有以下四种状态会触发这一回调方法。
 
 - PLStreamStateConnecting
 - PLStreamStateConnected
@@ -614,7 +609,7 @@ state 状态对应的 Delegate 回调方法是
 error 状态对应的 Delegate 回调方法是
 
 ``` Objective-C
-- (void)cameraStreamingSession:(PLCameraStreamingSession *)session didDisconnectWithError:(NSError *)error;
+- (void)mediaStreamingSession:(PLMediaStreamingSession *)session didDisconnectWithError:(NSError *)error;
 ```
 
 除了调用 `-stop` 之外的所有导致流断开的情况，都被归属于非正常断开的情况，此时就会触发该回调。对于错误的处理，我们不建议触发了一次 error 后就停掉，最好可以在此时尝试有限次数的重连，详见[重连](#5.4.1)小节。
@@ -625,10 +620,10 @@ error 状态对应的 Delegate 回调方法是
 除了 state 作为流本身状态的切换，我们还提供了流实时情况的反馈接口
 
 ``` Objective-C
-- (void)cameraStreamingSession:(PLCameraStreamingSession *)session streamStatusDidUpdate:(PLStreamStatus *)status;
+- (void)mediaStreamingSession:(PLMediaStreamingSession *)session streamStatusDidUpdate:(PLStreamStatus *)status;
 ```
 
-默认情况下，该回调每隔 3s 调用一次，每次包含了这 3s 内音视频的 fps 和总共的码率（注意单位是 kbps）。你可以通过 `PLCameraStreamingSession` 的 statusUpdateInterval 属性来读取或更改这个回调的间隔。
+默认情况下，该回调每隔 3s 调用一次，每次包含了这 3s 内音视频的 fps 和总共的码率（注意单位是 kbps）。你可以通过 `PLMediaStreamingSession` 的 statusUpdateInterval 属性来读取或更改这个回调的间隔。
 
 <a id="5.3.4"></a>
 ### 5.3.4 产品层面的反馈
@@ -656,9 +651,9 @@ status 的状态回调可以很好的反应发送情况，及网络是否流畅�
 <a id="5.4.1"></a>
 ### 5.4.1 重连
 
-`PLCameraStreamingKit` 自 [v1.8.1](https://github.com/pili-engineering/PLCameraStreamingKit/releases/tag/v1.8.1) 起内置了自动重连功能，但默认处于关闭状态。之所以默认关闭，一方面是考虑到 App 的业务逻辑场景多样而负责，对于直播重连的次数、时机、间隔都会有不同的需求，此时让开发者自己来决定是否重连，以及尝试重连的次数会更加合理；另一方面是兼容旧版本业务层面可能已实现的自动重连逻辑。
+`PLMediaStreamingSession` 内置了自动重连功能，但默认处于关闭状态。之所以默认关闭，一方面是考虑到 App 的业务逻辑场景多样而负责，对于直播重连的次数、时机、间隔都会有不同的需求，此时让开发者自己来决定是否重连，以及尝试重连的次数会更加合理；另一方面是兼容旧版本业务层面可能已实现的自动重连逻辑。
 
-如果你想直接使用内置的自动重连功能，可通过将 `PLCameraStreamingSession` 的 `autoReconnectEnable` 属性设置为 `YES` 来开启，并需要注意如下几点：
+如果你想直接使用内置的自动重连功能，可通过将 `PLMediaStreamingSession` 的 `autoReconnectEnable` 属性设置为 `YES` 来开启，并需要注意如下几点：
 
 - 自动重连次数上限目前设定为 3 次，重连的等待时间会由首次的 0~2s 之间逐步递增到第三次的 4~6s 之间
 - 等待重连期间，`streamState` 处于 `PLStreamStateAutoReconnecting` 状态，业务层可根据该状态来更新用户界面
@@ -667,10 +662,10 @@ status 的状态回调可以很好的反应发送情况，及网络是否流畅�
 若你想自己实现自动重连逻辑，可以利用以下网络异常所触发的 error Delegate 回调接口来添加相应的逻辑：
 
 ``` Objective-C
-- (void)cameraStreamingSession:(PLCameraStreamingSession *)session didDisconnectWithError:(NSError *)error;
+- (void)mediaStreamingSession:(PLMediaStreamingSession *)session didDisconnectWithError:(NSError *)error;
 ```
 
-你可以在这个方法内通过重新调用 `-startWithCompleted:` 方法来尝试重连。此处建议不要立即重连，而是采用重连间隔加倍的方式，比如共尝试 3 次重连，第一次等待 0.5s, 第二次等待 1s, 第三次等待 2s，这样的方式主要考虑到弱网时网络带宽的缓解需要时间，而加倍重连可以更容易在网络恢复的时候连接，而非在网络已经拥塞时还不断做无用功的重连。
+你可以在这个方法内通过重新调用 `-startStreamingWithFeedback:` 方法来尝试重连。此处建议不要立即重连，而是采用重连间隔加倍的方式，比如共尝试 3 次重连，第一次等待 0.5s, 第二次等待 1s, 第三次等待 2s，这样的方式主要考虑到弱网时网络带宽的缓解需要时间，而加倍重连可以更容易在网络恢复的时候连接，而非在网络已经拥塞时还不断做无用功的重连。
 
 当网络在 WWAN(3G/4G) 和 Wi-Fi 之间相互切换时，我们提供了一个回调 `connectionChangeActionCallback` 属性，它的函数签名如下
 
@@ -697,12 +692,12 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
     };
 ```
 
-如果该属性未被初始化赋值，则 SDK 内部出于节省用户移动网络流量的目的，会默认在 Wi-Fi 切换到 3G/4G 时断开推流。此时，你可以自行监听网络状态，调用 `-restartWithCompleted:` 方法来快速重连。
+如果该属性未被初始化赋值，则 SDK 内部出于节省用户移动网络流量的目的，会默认在 Wi-Fi 切换到 3G/4G 时断开推流。此时，你可以自行监听网络状态，调用 `-restartStreamingWithFeedback:` 方法来快速重连。
 
 <a id="5.4.2"></a>
 ### 5.4.2 弱网优化
 
-移动直播过程中存在着各种各样的网络挑战。由于无线网络相对于有线网络，可靠性较低，会经常遇到信号覆盖不佳导致的高丢包、高延时等问题，特别是在用网高峰期，由于带宽有限，网络拥塞的情况时有发生。自 [v2.1.3](https://github.com/pili-engineering/PLMediaStreamingKit/releases/tag/v2.1.3) 起，`PLCameraStreamingKit` 内置了一套弱网优化方案，可以满足以下两个诉求：
+移动直播过程中存在着各种各样的网络挑战。由于无线网络相对于有线网络，可靠性较低，会经常遇到信号覆盖不佳导致的高丢包、高延时等问题，特别是在用网高峰期，由于带宽有限，网络拥塞的情况时有发生。自 [v2.1.3](https://github.com/pili-engineering/PLMediaStreamingKit/releases/tag/v2.1.3) 起，`PLMediaStreamingKit` 内置了一套弱网优化方案，可以满足以下两个诉求：
 
 - 能动态地适应网络质量，即在质量不佳的网络下，能够自动下调视频编码的输出码率和帧率，而当网络质量恢复稳定时，输出码率和帧率也应得到相应回升，并能在调节过程中使得码率与帧率变化相对平稳。
 - 在直播端网络质量稳定时，确保编码器输出的码率和帧率恒定在一个期望的最高值，以提供良好的清晰度和流畅度。
@@ -714,7 +709,7 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 
 这两个模块可并行工作，可以单独开启或关闭，开发者可根据自己的业务场景来决定该方案的应用形态。一般情况下，如果开发者想使用该解决方案，建议将两个调节模块都开启，可达到我们测试的最佳效果。利用码率与帧率调整相互配合作用，一方面有效控制网络波动情况下的音视频数据发送量，缓解网络拥塞，同时又能给播放端带来流畅的观看体验；另一方面在网络质量恢复时能够确保音视频的码率帧率是以设定的最优质量配置进行推流，并且能使不同码率帧率配置切换时以一种更为平滑的方式进行，不会给观看端带来画质波动的突兀感。
 
-自适应码率调节可以通过 `PLCameraStreamingSession` 的如下接口开启:
+自适应码率调节可以通过 `PLMediaStreamingSession` 的如下接口开启:
 
 ``` Objective-C
 - (void)enableAdaptiveBitrateControlWithMinVideoBitRate:(NSUInteger)minVideoBitRate;
@@ -727,7 +722,7 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 
 开启该机制时，需设置允许向下调节的最低码率（注意其单位为 bps，如设置最低为 200 Kbps，应传入参数值为 200*1024），以便使自动调整后的码率不会低于该范围。该机制根据网络吞吐量及 TCP 发送时间来调节推流的码率，在网络带宽变小导致发送缓冲区数据持续增长时，SDK 内部将适当降低推流码率，若情况得不到改善，则会重复该过程直至平均码率降至用户设置的最低值；反之，当一段时间内网络带宽充裕，SDK 将适当增加推流码率，直至达到预设的推流码率。
 
-动态帧率的开关为 `PLCameraStreamingSession` 的 `dynamicFrameEnable` 属性，开启后，自动调整的最大帧率不会超过预设在 `videoStreamingConfiguration` 配置中的 `expectedSourceVideoFrameRate`，最低不会小于 10 FPS。
+动态帧率的开关为 `PLMediaStreamingSession` 的 `dynamicFrameEnable` 属性，开启后，自动调整的最大帧率不会超过预设在 `videoStreamingConfiguration` 配置中的 `expectedSourceVideoFrameRate`，最低不会小于 10 FPS。
 
 默认情况下，这两个模块处于关闭状态，是为了兼容旧版本中开发者可能已自行实现的弱网调节机制。若开发者想使用我们的内置方案，请确保您自定义的机制已被关闭。
 
@@ -737,7 +732,7 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 <a id="5-5-1"></a>
 #### 5.5.1 水印
 
-`PLCameraStreamingKit` 支持内置水印功能，你可以根据自己的需要添加水印或移除水印，并且能够自由设置水印的大小和位置。需要注意的是水印功能对预览和直播流均生效。
+`PLMediaStreamingKit` 支持内置水印功能，你可以根据自己的需要添加水印或移除水印，并且能够自由设置水印的大小和位置。需要注意的是水印功能对预览和直播流均生效。
 
 添加水印
 ```Objective-C
@@ -755,7 +750,7 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 <a id="5-5-2"></a>
 #### 5.5.2 美颜
 
-'PLCameraStreamingKit' 支持内置美颜功能，你可以根据自己的需要选择开关美颜功能，并且能够自由调节包括美颜，美白，红润等在内的参数。需要注意的是水印功能对预览和直播流均生效。
+'PLMediaStreamingSession' 支持内置美颜功能，你可以根据自己的需要选择开关美颜功能，并且能够自由调节包括美颜，美白，红润等在内的参数。需要注意的是水印功能对预览和直播流均生效。
 
 按照默认参数开启或关闭美颜
 ```Objective-C
@@ -812,7 +807,7 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 <a id="7"></a>
 #7 API参考
 
-- [API 参考地址](http://cocoadocs.org/docsets/PLCameraStreamingKit)
+- [API 参考地址](http://cocoadocs.org/docsets/PLMediaStreamingKit)
 
 <a id="8"></a>
 #8 历史记录
