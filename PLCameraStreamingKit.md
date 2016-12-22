@@ -816,6 +816,15 @@ session.connectionChangeActionCallback = ^(PLNetworkStateTransition transition) 
 
 <a id="8"></a>
 #8 历史记录
+- 2.1.6 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.6.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.6.md))
+  - 功能
+    - 支持苹果 ATS 安全标准
+    - PLMediaStreamingSession 增加外部传入 QNDnsManager 的接口
+  - 缺陷
+    - 修复设置音效后内存泄漏的问题
+    - 修复设置推流镜像时预览画面会闪一下的问题
+  - 其它
+    - 废弃 PLCameraStreamingSession，请使用 PLMediaStreamingSession 
 
 - 2.1.5 ([Release Notes](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/ReleaseNotes/release-notes-2.1.5.md) && [API Diffs](https://github.com/pili-engineering/PLMediaStreamingKit/blob/master/APIDiffs/api-diffs-2.1.5.md))
     - 缺陷
